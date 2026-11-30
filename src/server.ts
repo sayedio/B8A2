@@ -1,8 +1,17 @@
 import app from "./app";
+import { config } from "./config/env";
+import { connect_db } from "./config/db";
 
 const main = () => {
-  app.listen(8000, () => {
-    console.log("running on port 8000");
+  connect_db()
+    .then(() => {
+      console.log("DB Connected Successfully");
+    })
+    .catch((err) => {
+      console.error("Error while connecting to DB: ", err);
+    });
+  app.listen(config.PORT, () => {
+    console.log(`running on port: ${config.PORT}`);
   });
 };
 
