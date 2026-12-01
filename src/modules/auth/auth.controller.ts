@@ -48,7 +48,7 @@ const loginHandler = async (req: Request, res: Response) => {
         message: error.message,
       });
     }
-    console.error("Error while signup:", error);
+    console.error("Error while login:", error);
     sendErrorResponse(res, {
       status: 500,
       success: false,

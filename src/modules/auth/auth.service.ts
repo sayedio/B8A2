@@ -22,7 +22,6 @@ const saveUserIntoDB = async (payload: SignUpPayload) => {
 
 const loginUserIntoDB = async (payload: LoginPayload) => {
   const { email, password } = payload;
-  console.log(email, password);
 
   const result = await pool.query(
     `

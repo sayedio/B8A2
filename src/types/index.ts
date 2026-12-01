@@ -10,3 +10,5 @@ export interface ISuccessResponse<T> extends IResponse {
 export interface IErrorResponse<T> extends IResponse {
   errors?: T[];
 }
+
+export type Role = "attendee" | "organizer";
