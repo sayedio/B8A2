@@ -1,6 +1,7 @@
 import { pool } from "../../config/db";
+import { AppError } from "../../utils/ErrorClass";
 import { ILike } from "./event.interface";
-import { CreateEventPayload } from "./event.validation";
+import { CreateEventPayload, updateEventPayload } from "./event.validation";
 // {
 //   "title": "TypeScript Advanced Architecture",
 //   "description": "Deep dive into enterprise TS patterns and modular design.",
@@ -54,7 +55,7 @@ const getAlEventFromDB = async (payload: ILike) => {
 
   return result.rows;
 };
-const getSingleEventFromDB = async (id: string) => {
+const getSingleEventFromDB = async (id: number) => {
   const result = await pool.query(
     `
     SELECT
@@ -79,14 +80,117 @@ const getSingleEventFromDB = async (id: string) => {
     LEFT JOIN users u ON e.organizer_id = u.id
     WHERE e.id = $1
     `,
-    [Number(id)],
+    [id],
   );
 
-  return result.rows[0] ?? {};
+  return result.rows[0] ?? null;
 };
+const updateEventFromDB = async (
+  event_id: number,
+  user_id: number,
+  payload: updateEventPayload,
+) => {
+  const { title, description, category, date, location, total_seats, price } =
+    payload;
+  const result = await pool.query(
+    `
+    SELECT * FROM events
+    WHERE id=$1
+    
+    `,
+    [event_id],
+  );
+  if (result.rowCount === 0) {
+    throw new AppError(404, "Event not found");
+  }
+  if (result.rows[0].organizer_id !== user_id) {
+    throw new AppError(403, "Forbidden action");
+  }
+  const confirmedTicketBooked = await pool.query(
+    `
+    SELECT COALESCE(SUM(tickets_booked), 0) AS total_tickets_booked
+      FROM bookings
+      WHERE event_id = $1
+        AND status = 'confirmed';
+    `,
+    [event_id],
+  );
+  const available_seats = total_seats
+    ? total_seats - confirmedTicketBooked.rows[0]
+    : null;
 
+  if (available_seats && available_seats < 0) {
+    throw new AppError(400, "Bad Request");
+  }
+  const updatedResult = await pool.query(
+    `
+    UPDATE events SET
+      title = COALESCE($1,title),
+      description = COALESCE($2,description),
+      category = COALESCE($3,category),
+      date = COALESCE($4,date),
+      location = COALESCE($5,location),
+      total_seats = COALESCE($6,total_seats),
+      price = COALESCE($7,price) ,
+      available_seats = COALESCE($8,available_seats)
+      RETURNING *
+    
+    `,
+    [
+      title ?? null,
+      description ?? null,
+      category ?? null,
+      date ?? null,
+      location ?? null,
+      total_seats ?? null,
+      price ?? null,
+      available_seats ?? null,
+    ],
+  );
+
+  return updatedResult.rows[0];
+};
+const deleteEventFromDB = async (event_id: number, user_id: number) => {
+  const result = await pool.query(
+    `
+    SELECT * FROM events
+    WHERE id=$1
+    `,
+    [event_id],
+  );
+
+  if (result.rowCount === 0) {
+    throw new AppError(404, "event not Found");
+  }
+  if (result.rows[0].organizer_id !== user_id) {
+    throw new AppError(403, "not the owner");
+  }
+
+  const isConfirmedBooking = await pool.query(
+    `
+    SELECT COUNT(*) as totalConfirmed FROM bookings
+    WHERE event_id=$1
+    `,
+    [event_id],
+  );
+
+  if (isConfirmedBooking.rows[0].totalConfirmed > 0) {
+    throw new AppError(400, "Bad request");
+  }
+  const deleteResult = await pool.query(
+    `
+    DELETE FROM events
+    WHERE id=$1
+    
+    `,
+    [event_id],
+  );
+  return deleteResult.rows[0];
+};
 export const eventService = {
   createEventIntoDB,
   getAlEventFromDB,
   getSingleEventFromDB,
+  updateEventFromDB,
+  deleteEventFromDB,
 };
