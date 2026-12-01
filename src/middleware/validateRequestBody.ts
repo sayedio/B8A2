@@ -4,13 +4,8 @@ import { sendErrorResponse } from "../utils/errorResponse";
 
 export const validateRequest = (schema: ZodType) => {
   return (req: Request, res: Response, next: NextFunction) => {
-    const { name, email, password, role } = req.body;
-    const result = schema.safeParse({
-      name,
-      email,
-      password,
-      ...(role && { role }),
-    });
+    // const { name, email, password, role } = req.body;
+    const result = schema.safeParse(req.body);
 
     if (result.success === false) {
       return sendErrorResponse(res, {
