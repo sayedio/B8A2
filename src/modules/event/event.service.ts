@@ -132,7 +132,8 @@ const updateEventFromDB = async (
       location = COALESCE($5,location),
       total_seats = COALESCE($6,total_seats),
       price = COALESCE($7,price) ,
-      available_seats = COALESCE($8,available_seats)
+      available_seats = COALESCE($8,available_seats),
+      updated_at = NOW()
       RETURNING *
     
     `,
