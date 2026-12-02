@@ -36,4 +36,4 @@ export const updateEventSchema = createEventSchema
     message: "At least one field is required to update",
   });
 
-export type UpdateEventPayload = z.infer<typeof updateEventSchema>;
+export type updateEventPayload = z.infer<typeof updateEventSchema>;
