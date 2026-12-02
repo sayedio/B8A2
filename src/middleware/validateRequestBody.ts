@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from "express";
-import { ZodType } from "zod";
+import { success, ZodType } from "zod";
 import { sendErrorResponse } from "../utils/errorResponse";
 
 export const validateRequest = (schema: ZodType) => {
@@ -14,7 +14,9 @@ export const validateRequest = (schema: ZodType) => {
       }));
 
       return res.status(400).json({
-        errors,
+        success: false,
+        message: "Validation Error",
+        errors: errors,
       });
     }
 
