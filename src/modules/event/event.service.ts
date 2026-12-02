@@ -115,12 +115,15 @@ const updateEventFromDB = async (
     `,
     [event_id],
   );
-  const available_seats = total_seats
+  const available_seats = total_seats !== undefined
     ? total_seats - confirmedTicketBooked.rows[0].total_tickets_booked
     : null;
 
-  if (available_seats && available_seats < 0) {
-    throw new AppError(400, "Bad Request");
+  if (available_seats !== null && available_seats < 0) {
+    throw new AppError(
+      400,
+      "Total seats cannot be lower than confirmed tickets sold",
+    );
   }
   const updatedResult = await pool.query(
     `
@@ -171,15 +174,15 @@ const deleteEventFromDB = async (event_id: number, user_id: number) => {
 
   const isConfirmedBooking = await pool.query(
     `
-    SELECT COUNT(*) as totalConfirmed FROM bookings
+    SELECT COUNT(*)::int AS total_confirmed FROM bookings
     WHERE event_id=$1 AND 
     status='confirmed'
     `,
     [event_id],
   );
 
-  if (isConfirmedBooking.rows[0].totalConfirmed > 0) {
-    throw new AppError(400, "Bad request");
+  if (isConfirmedBooking.rows[0].total_confirmed > 0) {
+    throw new AppError(400, "Event has confirmed bookings");
   }
   const deleteResult = await pool.query(
     `
