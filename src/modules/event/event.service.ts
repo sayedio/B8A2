@@ -116,7 +116,7 @@ const updateEventFromDB = async (
     [event_id],
   );
   const available_seats = total_seats
-    ? total_seats - confirmedTicketBooked.rows[0]
+    ? total_seats - confirmedTicketBooked.rows[0].total_tickets_booked
     : null;
 
   if (available_seats && available_seats < 0) {
@@ -134,6 +134,7 @@ const updateEventFromDB = async (
       price = COALESCE($7,price) ,
       available_seats = COALESCE($8,available_seats),
       updated_at = NOW()
+      WHERE id=$9
       RETURNING *
     
     `,
@@ -146,6 +147,7 @@ const updateEventFromDB = async (
       total_seats ?? null,
       price ?? null,
       available_seats ?? null,
+      event_id,
     ],
   );
 
@@ -170,7 +172,8 @@ const deleteEventFromDB = async (event_id: number, user_id: number) => {
   const isConfirmedBooking = await pool.query(
     `
     SELECT COUNT(*) as totalConfirmed FROM bookings
-    WHERE event_id=$1
+    WHERE event_id=$1 AND 
+    status='confirmed'
     `,
     [event_id],
   );

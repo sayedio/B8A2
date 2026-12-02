@@ -13,7 +13,7 @@ router.post(
   bookingsController.createBooking,
 );
 router.patch(
-  ":id/cancel",
+  "/:id/cancel",
   auth("attendee", "organizer"),
   bookingsController.cancelBooking,
 );

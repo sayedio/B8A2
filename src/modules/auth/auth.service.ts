@@ -45,7 +45,7 @@ const loginUserIntoDB = async (payload: LoginPayload) => {
   const accessToken = jwt.sign(jwtPayload, config.JWT_SECRET, {
     expiresIn: "7d",
   });
-  const { password: p, ...user } = result.rows[0];
+  const { password: p, created_at, updated_at, ...user } = result.rows[0];
   return {
     token: accessToken,
     user,

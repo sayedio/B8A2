@@ -8,6 +8,6 @@ export const sendSuccessResponse = <T>(
   res.status(data.status).json({
     success: data.success,
     message: data.message,
-    ...(data.data && { data: data.data }),
+    ...(data.data ? { data: data.data } : { date: null }),
   });
 };

@@ -8,11 +8,13 @@ export const validateRequest = (schema: ZodType) => {
     const result = schema.safeParse(req.body);
 
     if (result.success === false) {
-      return sendErrorResponse(res, {
-        status: 400,
-        success: false,
-        message: "Validation failed",
-        errors: result.error.issues,
+      const errors = result.error.issues.map((issue) => ({
+        field: issue.path.join("."),
+        message: issue.message,
+      }));
+
+      return res.status(400).json({
+        errors,
       });
     }
 

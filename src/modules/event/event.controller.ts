@@ -111,6 +111,13 @@ const updateEvent = async (req: Request, res: Response) => {
 const deleteEvent = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
+    if (Number.isNaN(Number(id))) {
+      return sendErrorResponse(res, {
+        status: 400,
+        success: false,
+        message: "invalid id",
+      });
+    }
     const result = await eventService.deleteEventFromDB(
       Number(id),
       Number(req.user.id),

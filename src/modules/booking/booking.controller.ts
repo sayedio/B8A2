@@ -52,8 +52,15 @@ const getBookings = async (req: Request, res: Response) => {
 
 const cancelBooking = async (req: Request, res: Response) => {
   try {
-    const { id } = req.body;
+    const { id } = req.params;
     const user_id = req.user.id;
+    if (Number.isNaN(Number(id))) {
+      return sendErrorResponse(res, {
+        status: 400,
+        success: false,
+        message: "invalid id",
+      });
+    }
     const result = await bookingService.cancelBookingFromDB(
       Number(id),
       user_id,

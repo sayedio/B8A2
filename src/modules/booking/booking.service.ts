@@ -12,12 +12,13 @@ const createBookingIntoDB = async (
     `
     SELECT * FROM events
     WHERE id=$1
-    ,`[event_id],
+    `,
+    [event_id],
   );
   if (eventResult.rowCount === 0) {
     throw new AppError(404, "Event not fount");
   }
-  if (eventResult.rows[0].id === user_id) {
+  if (eventResult.rows[0].organizer_id === user_id) {
     throw new AppError(403, "organizers cannot book their own events");
   }
   if (new Date(eventResult.rows[0].date) < new Date()) {
@@ -36,9 +37,10 @@ const createBookingIntoDB = async (
   const eventUpdateResult = await pool.query(
     `
     UPDATE events SET 
-      available_seats = $1,   
+      available_seats = $1,
+        WHERE id=$2 
     `,
-    [available_seats],
+    [available_seats, event_id],
   );
   const bookingSaveResult = await pool.query(
     `
@@ -118,7 +120,15 @@ const cancelBookingFromDB = async (booking_id: number, user_id: number) => {
   if (bookingResult.rows[0].status === "cancelled") {
     throw new AppError(409, "Booking already cancelled");
   }
-  if (new Date(bookingResult.rows[0].date) <= new Date()) {
+  const eventResult = await pool.query(
+    `
+    SELECT * FROM events
+    WHERE id=$1
+    
+    `,
+    [bookingResult.rows[0].event_id],
+  );
+  if (new Date(eventResult.rows[0].date) <= new Date()) {
     throw new AppError(
       400,
       "a booking cannot be cancelled after the event has started)",
@@ -127,7 +137,7 @@ const cancelBookingFromDB = async (booking_id: number, user_id: number) => {
   const bookingUpdateResult = await pool.query(
     `
     UPDATE bookings SET
-      status='cancelled'
+      status='cancelled',
       updated_at=NOW()
       WHERE id=$1 RETURNING *
     `,
