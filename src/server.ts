@@ -6,13 +6,14 @@ const main = () => {
   connect_db()
     .then(() => {
       console.log("DB Connected Successfully");
+      app.listen(config.PORT, () => {
+        console.log(`running on port: ${config.PORT}`);
+      });
     })
-    .catch((err) => {
-      console.error("Error while connecting to DB: ", err);
+    .catch((err: any) => {
+      console.error("Error while connecting to DB:", err);
+      process.exit(1);
     });
-  app.listen(config.PORT, () => {
-    console.log(`running on port: ${config.PORT}`);
-  });
 };
 
 main();

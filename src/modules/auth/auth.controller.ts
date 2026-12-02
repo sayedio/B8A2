@@ -2,6 +2,7 @@ import { Request, Response } from "express";
 import { sendSuccessResponse } from "../../utils/successResponse";
 import { authService } from "./auth.service";
 import { sendErrorResponse } from "../../utils/errorResponse";
+import { AppError } from "../../utils/ErrorClass";
 
 const signUpHandler = async (req: Request, res: Response) => {
   try {
@@ -41,18 +42,14 @@ const loginHandler = async (req: Request, res: Response) => {
       data: result,
     });
   } catch (error: any) {
-    if (error instanceof Error) {
-      return sendErrorResponse(res, {
-        status: 401,
-        success: false,
-        message: error.message,
-      });
-    }
+    const status = error instanceof AppError ? error.statusCode : 500;
+    const message =
+      error instanceof AppError ? error.message : "Internal server error";
     console.error("Error while login:", error);
     sendErrorResponse(res, {
-      status: 500,
+      status,
       success: false,
-      message: "Internal Server error",
+      message,
     });
   }
 };

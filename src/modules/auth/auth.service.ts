@@ -3,6 +3,7 @@ import { pool } from "../../config/db";
 import { LoginPayload, SignUpPayload } from "./auth.validation";
 import jwt from "jsonwebtoken";
 import { config } from "../../config/env";
+import { AppError } from "../../utils/ErrorClass";
 const saveUserIntoDB = async (payload: SignUpPayload) => {
   const { name, email, password, role } = payload;
 
@@ -31,11 +32,11 @@ const loginUserIntoDB = async (payload: LoginPayload) => {
     [email],
   );
   if (result.rowCount === 0) {
-    throw new Error("invalid email or password");
+    throw new AppError(401, "invalid email or password");
   }
   const isPassOK = await bcrypt.compare(password, result.rows[0].password);
   if (!isPassOK) {
-    throw new Error("invalid email or password");
+    throw new AppError(401, "invalid email or password");
   }
 
   const jwtPayload = {

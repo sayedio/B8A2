@@ -37,7 +37,7 @@ const createBookingIntoDB = async (
   const eventUpdateResult = await pool.query(
     `
     UPDATE events SET 
-      available_seats = $1,
+      available_seats = $1
         WHERE id=$2 
     `,
     [available_seats, event_id],
