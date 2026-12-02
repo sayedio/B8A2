@@ -2,6 +2,10 @@
 
 EventHive is a REST API for community events and ticket reservations. It supports attendee and organizer accounts, event discovery, seat inventory, booking history, and booking cancellation.
 
+## Live deployment
+
+https://b8a2-sayed.vercel.app/
+
 ## Features
 
 - Account registration and login with bcrypt password hashing
